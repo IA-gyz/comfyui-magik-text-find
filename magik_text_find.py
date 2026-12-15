@@ -47,7 +47,8 @@ def find_in_text(text, target, first_idx, last_idx, from_start, case_sensitive):
 
     Returns (found, count, indices, processed_text).
     `indices` are 0-based word positions in the ORIGINAL text, ascending,
-    regardless of `from_start`.
+    regardless of `from_start`. When nothing can be searched (no words in the
+    text, or an empty/out-of-order window), processed_text is "".
     """
     text = text or ""
     target = target or ""
@@ -66,9 +67,9 @@ def find_in_text(text, target, first_idx, last_idx, from_start, case_sensitive):
         # convert the reversed range [first_idx, end) to original coordinates.
         lo, hi = n - end, n - first_idx
 
-    if n == 0:
-        return False, 0, [], text
-    if lo >= hi:
+    # Unified empty-result path: no words at all (n == 0, which also implies
+    # lo >= hi for non-negative indices) or an empty/out-of-order window.
+    if n == 0 or lo >= hi:
         return False, 0, [], ""
 
     window = spans[lo:hi]
